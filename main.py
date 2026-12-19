@@ -13,13 +13,22 @@ LINE = (
 )
 
 
-def main() -> None:
-    if "\n" in LINE or "\r" in LINE:
-        raise ValueError("entry must be exactly one line")
-    if not 1 <= len(LINE) <= 140:
-        raise ValueError(f"entry length {len(LINE)} outside 1-140 characters")
-    if not LINE.strip():
+def check(line: str) -> None:
+    """Enforce the gate before writing: non-blank, one line, 1-140 chars.
+
+    Blank is checked first so an empty edit fails with the clearest
+    message, and nothing is written when any check raises.
+    """
+    if not line.strip():
         raise ValueError("entry must not be blank")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be exactly one line")
+    if not 1 <= len(line) <= 140:
+        raise ValueError(f"entry length {len(line)} outside 1-140 characters")
+
+
+def main() -> None:
+    check(LINE)
 
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
